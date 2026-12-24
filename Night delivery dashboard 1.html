@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Night delivery dashboard</title>
+<meta name="claude:search" content="Dashboard answering twelve questions about night delivery orders. Shows KPI cards, bar charts with axes and pie charts for orders, GMV, on-time rate, refunds and a free delivery test.">
+<style>:root{color-scheme:light;--bg:#f3f2f1;--c:#fff;--f:#201f1e;--g:#d8d6d4;--a:#118dff;--b:#12239e;--n:#c4514a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161616;--c:#242424;--f:#eee;--g:#444;--b:#8aa0ff}}:root[data-theme="dark"]{color-scheme:dark;--bg:#161616;--c:#242424;--f:#eee;--g:#444;--b:#8aa0ff}
+body{margin:0;background:var(--bg);color:var(--f);font:14px "Segoe UI",system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:12px}h1{font-size:22px}h2{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+section,.k div{background:var(--c);border-radius:6px;padding:14px}.k b{display:block;font-size:26px;color:var(--a)}.wide{grid-column:1/-1}svg{width:100%;height:auto;display:block;fill:var(--f);font-size:12px}p{margin:6px 0 0}.w{color:var(--n)}</style></head>
+<body><main><h1>Night delivery dashboard</h1><p>Night = 00:00–03:59 IST · Since launch = 28 Sep to 22 Nov 2026</p><br><div class="k" id="k"></div><div class="grid" id="g"></div></main><script>
+const n=v=>v.toLocaleString('en-IN');
+document.getElementById('k').innerHTML=[['316,981','Delivered orders'],['16.89%','Night share'],['85.72%','Night repeat rate'],['+14.85%','Free delivery lift']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+function add(t,svg,note,wide){document.getElementById('g').insertAdjacentHTML('beforeend',`<section class="${wide?'wide':''}"><h2>${t}</h2>${svg}${note||''}</section>`)}
+function bar(L,V,x,y,f,col,W=460){const H=270,l=70,b=220,top=20,max=Math.max(...V)*1.12,w=(W-l-10)/V.length;
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${y} by ${x}">`;
+for(let i=0;i<=4;i++){const v=max*i/4,Y=b-(b-top)*i/4;s+=`<line x1="${l}" x2="${W-10}" y1="${Y}" y2="${Y}" stroke="var(--g)"/><text x="${l-6}" y="${Y+4}" text-anchor="end">${f(v,true)}</text>`}
+V.forEach((v,i)=>{const h=(b-top)*v/max,X=l+i*w+w*.15,m=X+w*.35;s+=`<rect x="${X}" y="${b-h}" width="${w*.7}" height="${h}" fill="${col||'var(--a)'}"><title>${L[i]}: ${f(v)}</title></rect><text x="${m}" y="${b+16}" text-anchor="middle">${L[i]}</text>`;if(V.length<8)s+=`<text x="${m}" y="${b-h-5}" text-anchor="middle">${f(v)}</text>`});
+return s+`<line x1="${l}" x2="${l}" y1="${top}" y2="${b}" stroke="currentColor"/><line x1="${l}" x2="${W-10}" y1="${b}" y2="${b}" stroke="currentColor"/><text x="${(W+l)/2}" y="${H-6}" text-anchor="middle">${x}</text><text transform="translate(13 ${(b+top)/2}) rotate(-90)" text-anchor="middle">${y}</text></svg>`}
+function pie(L,V){const T=V[0]+V[1],a=V[0]/T*2*Math.PI,col=['var(--a)','var(--b)'];
+let s=`<svg viewBox="0 0 460 200" role="img" aria-label="${L.join(' and ')}"><circle cx="100" cy="100" r="90" fill="${col[1]}"/><path d="M100 100V10A90 90 0 ${a>Math.PI?1:0} 1 ${100+90*Math.sin(a)} ${100-90*Math.cos(a)}Z" fill="${col[0]}"/>`;
+L.forEach((l,i)=>s+=`<rect x="220" y="${65+i*44}" width="14" height="14" fill="${col[i]}"/><text x="242" y="${77+i*44}">${l}</text><text x="242" y="${93+i*44}">${n(V[i])} (${(V[i]/T*100).toFixed(2)}%)</text>`);return s+'</svg>'}
+const num=(v,a)=>a&&v>=1000?Math.round(v/1000)+'k':n(Math.round(v)),r2=(v,a)=>'₹'+v.toFixed(a?0:2),pc=(v,a)=>v.toFixed(a?0:2)+'%',cr=(v,a)=>'₹'+v.toFixed(a?1:2)+' cr';
+add('Delivered orders by hour (16 weeks)',bar([...Array(24).keys()],[12281,8796,5303,2963,0,0,2872,5793,8551,11834,14520,17355,17441,14421,14500,14396,17703,20414,23077,26211,26092,23285,17650,11523],'Hour of day (IST)','Orders',num,null,1000),'<p>Hours 0–3 are night orders, which began on 28 Sep.</p>',1);
+add('Q1. Delivered orders by month',bar(['Aug','Sep','Oct','Nov'],[74223,78555,96299,67904],'Month (2026)','Orders',num),'<p>Total 316,981. Aug starts on the 3rd; Nov ends on the 22nd.</p>');
+add('Q2. Net GMV by city since launch',bar(['Bengaluru','Mumbai','Gurugram','Hyderabad'],[3.212,2.916,1.702,1.682],'City','Net GMV',cr));
+add('Q3. Night and day share of orders',pie(['Night','Day'],[29343,144383]));
+add('Q4. Average order value',bar(['Night','Day'],[475.08,575.30],'Order time','GMV per order',r2));
+add('Q5. On-time delivery',bar(['Night','Day'],[80.31,66.58],'Order time','On-time %',pc));
+add('Q6. Shortfall per order (incomplete)',bar(['Night','Day'],[57.26,31.54],'Order time','Shortfall per order',r2,'var(--n)'),'<p class="w">Not the full contribution margin: delivery fee − discount − rider cost only.</p>');
+add('Q7. Night shortfall by city (provisional)',bar(['Gurugram','Mumbai','Hyderabad','Bengaluru'],[57.54,57.44,57.19,57.00],'City','Shortfall per night order',r2,'var(--n)'),'<p class="w">Taller bar means a worse result. Same partial measure as Q6.</p>');
+add('Q8. Night customers by order count',pie(['2 or more orders','1 order'],[7687,1281]));
+add('Q9. Refund rate',bar(['Night','Day'],[2.72,1.81],'Order time','Refunded GMV %',pc));
+add('Q10. Raw rows: kept and duplicates',pie(['Duplicates removed','Unique order rows'],[3702,336547]),'<p>Test orders are removed separately.</p>');
+add('Q11. Raw rows by timestamp zone',pie(['UTC (legacy_pos)','Other (app)'],[102224,238025]));
+add('Q12. Night orders per assigned user',bar(['Free delivery','Control'],[0.7467,0.6501],'Experiment group','Orders per user',(v,a)=>v.toFixed(a?1:3)),'<p>Lift: +14.85%</p>');
+</script></body></html>
